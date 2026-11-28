@@ -3,12 +3,11 @@ defmodule Mix.Tasks.SpectreLab.Doctor do
 
   use Mix.Task
 
-  alias Mix.Tasks.SpectreLab.BundleInput
   alias Spectre.Lab.Doctor
   alias Spectre.Lab.Doctor.Report
 
-  @shortdoc "Check Spectre Lab contracts and an optional bundle"
-  @switches [bundle: :string, format: :string, strict: :boolean]
+  @shortdoc "Check Spectre Lab and Ledger Stack contracts"
+  @switches [format: :string, strict: :boolean]
 
   @impl Mix.Task
   @doc false
@@ -16,13 +15,13 @@ defmodule Mix.Tasks.SpectreLab.Doctor do
   def run(argv) do
     Mix.Task.run("app.config")
     {opts, args, invalid} = OptionParser.parse(argv, strict: @switches)
-    validate_arguments!(argv, args, invalid)
+    if args != [] or invalid != [], do: fail("invalid_arguments", "invalid arguments")
+    Mix.Tasks.SpectreLab.Gen.Support.reject_duplicate_options!(opts)
 
     format = format!(opts[:format] || "text")
-    doctor_opts = doctor_options!(opts[:bundle])
 
     report =
-      case Doctor.run(doctor_opts) do
+      case Doctor.run() do
         {:ok, report} -> report
         {:error, _reason} -> fail("invalid_options", "invalid doctor options")
       end
@@ -30,21 +29,6 @@ defmodule Mix.Tasks.SpectreLab.Doctor do
     Mix.shell().info(Report.format(report, format))
     enforce!(report, opts[:strict] == true)
     :ok
-  end
-
-  defp validate_arguments!(argv, args, invalid) do
-    if args != [] or invalid != [] or not BundleInput.unique_switches?(argv),
-      do: fail("invalid_arguments", "invalid arguments")
-  end
-
-  defp doctor_options!(nil), do: []
-
-  defp doctor_options!(path) do
-    case BundleInput.read(path) do
-      {:ok, bundle} -> [bundle: bundle]
-      {:error, :too_large} -> fail("bundle_too_large", "bundle exceeds 64 MiB")
-      {:error, _reason} -> fail("bundle_read", "bundle is unavailable")
-    end
   end
 
   defp format!("text"), do: :text

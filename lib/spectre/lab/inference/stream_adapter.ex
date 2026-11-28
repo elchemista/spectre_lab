@@ -3,22 +3,10 @@ defmodule Spectre.Lab.Inference.StreamAdapter do
   Pull-driven, network-free streaming adapter for Spectre integration tests.
 
   The adapter consumes a `Spectre.Lab.Inference.StreamScript`. Each demand
-  schedules at most one owned mailbox message in the real stream-session
-  process, so tests exercise Spectre's Enumerable, credit, fencing, sanitizer,
-  budget, cancellation, and terminal paths without calling a provider.
-
-      script = Spectre.Lab.Inference.StreamScript.text!("hello", chunk_size: 2)
-
-      Spectre.stream(instance, "stream",
-        model: MyTestModel,
-        plan_actions?: false,
-        stream_adapter: __MODULE__,
-        stream_adapter_opts: [script: script, observer: self()]
-      )
-
-  Observer messages contain lifecycle facts only; response text and failure
-  payloads are never copied into them. The adapter implements bounded-fixture
-  and resume callbacks required by the Spectre 0.3.3 public contract.
+  schedules at most one owned mailbox message. Pass `:spectre_bounds` with
+  `:max_transport_chunk_bytes` and `:max_parser_residual_bytes` to `open/2`.
+  Drive transport using Spectre.Inference.StreamAdapter or its conformance runner.
+  Observer messages expose lifecycle facts and omit provider payloads.
   """
 
   @behaviour Spectre.Inference.StreamAdapter

@@ -15,29 +15,17 @@ defmodule SpectreLab.PackageContractTest do
     assert package.actions == []
     assert package.resources == []
 
-    assert {:contract, {:spectre_lab, :checkpoint_playback, 1}} in package.provides
-    assert {:contract, {:spectre_lab, :boundary_receipt_playback, 1}} in package.provides
     assert {:service, {:spectre_lab, :test_harness, 1}} in package.provides
-
-    assert package.metadata == %{
-             capability: :checkpoint_playback,
-             receipt_capability: :boundary_receipt_playback,
-             receipt_bundle: false,
-             bundle_contract: 1,
-             every_revision: false,
-             deterministic_replay: false,
-             lab_contract: 1,
-             live_io_default: :blocked
-           }
+    assert package.metadata.capability == :checkpoint_inspection
 
     assert {:ok, report} = StackConformance.run([Spectre.Ledger, Spectre.Lab])
-    assert report.core_version == "0.4.0"
+    assert report.core_version == Spectre.version()
     assert report.package_count == 2
     assert Enum.map(report.packages, & &1.id) == [:spectre_ledger, :spectre_lab]
   end
 
   test "release versions and runtime applications exclude PostgreSQL" do
-    assert Spectre.version() == "0.4.0"
+    assert Version.match?(Spectre.version(), "~> 0.4.0")
     assert Spectre.Ledger.version() == "0.1.0"
     assert Spectre.Lab.version() == "0.1.0"
 

@@ -93,15 +93,9 @@ logical reference for a running Server: `ledger(:head)` no longer returns a raw
 blob, and copying a checkpoint into an inbox just to inspect it would duplicate
 conversation state unnecessarily.
 
-## Retained archive and testing APIs
+## Isolated tests
 
-`Spectre.Lab.load/2`, Playback, ReceiptPlayback, diff/report and isolated harness
-APIs retain the Instance archive contracts described in
-[archive playback](ARCHIVE_PLAYBACK.md) and [testing](TESTING.md). Those APIs verify
-what was recorded; they do not reproduce missing revisions, model calls or
-external effects. Foundation/Bundle module-loading boundaries remain documented
-in [Security](../SECURITY.md). Lab has no PostgreSQL runtime dependency and does
-not open a Repo simply to read an offline bundle.
+Use Lab's [test helpers](TESTING.md) for supervised test processes, scripted provider streams and fault injection.
 
 ## Mounted Skill runtimes
 

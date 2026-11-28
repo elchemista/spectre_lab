@@ -21,11 +21,11 @@ defmodule Spectre.Lab.ServerToolTest do
 
     refute Map.has_key?(result, :assigns)
     refute Map.has_key?(result, :definition_fingerprint)
-    assert :ok = Spectre.GAM.Canonical.Value.validate(result)
+    assert :ok = Spectre.GAM.Value.validate(result)
   end
 
   test "arbitrary canonical values and corrupt bytes are not Server checkpoints" do
-    {:ok, encoded} = Spectre.GAM.Canonical.Value.encode(%{})
+    {:ok, encoded} = Spectre.GAM.Value.encode(%{})
 
     assert {:error, :not_a_server_checkpoint} =
              ServerTool.invoke(:inspect, %{snapshot: encoded}, %{})
@@ -131,7 +131,7 @@ defmodule Spectre.Lab.ServerToolTest do
       assert {:ok, ^expected} = ServerTool.invoke(:inspect, prepared, context)
       refute inspect(expected) =~ "OWN PRIVATE PAYLOAD"
       refute inspect(expected) =~ "999"
-      assert :ok = Spectre.GAM.Canonical.Value.validate(expected)
+      assert :ok = Spectre.GAM.Value.validate(expected)
       assert {:error, :server_checkpoint_required} = ServerTool.invoke(:inspect, prepared, %{})
     end
   end

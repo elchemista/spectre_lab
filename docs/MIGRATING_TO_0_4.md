@@ -8,7 +8,7 @@ and callback changes below. Satellite versions remain independent of core.
 
 | Earlier integration | AgentServer 0.4 |
 | --- | --- |
-| Instance Bundle playback used as general runtime replay | Keep archive playback separate from AgentServer structural inspection |
+| Instance Bundle playback used as general runtime replay | Inspect the AgentServer checkpoint and use GAM history for governance records |
 | Fetch a checkpoint blob via Ledger, then pass it through Lab | Use `{:inspect, :checkpoint}`; bytes stay inside the worker |
 | Successful decoding treated as permission to restore | Loader still validates identity/fingerprint/recovery; GAM still owns authority |
 | Lab always scoped to dev/test dependency only | Use runtime dependency when production AgentServer installs the Lab helper |
@@ -31,12 +31,7 @@ the root or another Skill. For authorized developer inspection, use
 consumer. These preserve caller identity and delegate access decisions and
 versioned projection to the core. They do not replace GAM or add a second journal.
 
-Lab retains offline Instance bundle and boundary-receipt playback, reports and isolated harnesses. Those formats are separate from AgentServer canonical snapshot inspection. Playback never manufactures missing execution history or replays external effects.
-
-See the [retained reference](ARCHIVE_PLAYBACK.md) for these APIs and
-[0.4 helper/lifecycle contracts](SPECTRE_0_4.md) for the new integration. Migration
-is an ownership/API change, not a promise that every legacy convenience now
-implicitly routes through AgentServer or GAM.
+Current AgentServer checkpoints can be inspected with the Lab helper or its authorized live diagnostics. Existing Instance archives require their original package version.
 
 ## Skill Servers
 

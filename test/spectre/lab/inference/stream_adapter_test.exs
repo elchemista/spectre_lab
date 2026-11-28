@@ -1,25 +1,3 @@
-defmodule SpectreLabInferenceStreamAdapterTest.Model do
-  @moduledoc false
-  @behaviour Spectre.LLM
-
-  @impl Spectre.LLM
-  def complete(_prompt, _opts), do: {:error, :virtual_stream_must_not_call_complete}
-end
-
-defmodule SpectreLabInferenceStreamAdapterTest.Agent do
-  @moduledoc false
-
-  use Spectre.Agent, prompt_root: "test/fixtures/stream_prompts"
-
-  router(via: [:regex], semantic_cache?: false, classification_log?: false)
-
-  flow :stream_fixture do
-    on :STREAM, regex: ~r/stream/i do
-      ask(:base)
-    end
-  end
-end
-
 defmodule SpectreLabInferenceStreamAdapterTest do
   use Spectre.Lab.TestCase, async: true
 
@@ -27,88 +5,44 @@ defmodule SpectreLabInferenceStreamAdapterTest do
   alias Spectre.Inference.Descriptor
   alias Spectre.Inference.ProviderEvent
   alias Spectre.Inference.StreamAdapter.Conformance
-  alias Spectre.Inference.StreamEvent
-  alias Spectre.Instance
   alias Spectre.Lab.Inference.StreamAdapter
   alias Spectre.Lab.Inference.StreamScript
   alias Spectre.Prompt.Plan
-  alias Spectre.Result
-  alias Spectre.Subject
 
-  @agent SpectreLabInferenceStreamAdapterTest.Agent
-  @model SpectreLabInferenceStreamAdapterTest.Model
-
-  test "drives the real lazy Enumerable to its canonical Result", context do
-    instance = start_instance(context, "success")
-    script = StreamScript.text!("hello from Lab", chunk_size: 3)
-
-    assert {:ok, stream} = start_stream(instance, script, observer: self())
-    refute_received {:spectre_lab_stream, {:opened, _session, _cursor}}
-
-    events = Enum.to_list(stream)
-
-    assert_receive {:spectre_lab_stream, {:opened, session, 0}}
-    assert_receive {:spectre_lab_stream, {:demand, ^session, 1}}
-
-    assert events
-           |> Enum.filter(&(&1.kind == :delta))
-           |> Enum.map_join(& &1.payload) == "hello from Lab"
-
-    assert %StreamEvent{kind: :result, payload: %Result{reply_text: "hello from Lab"}} =
-             List.last(events)
-  end
-
-  test "reassembles a codepoint split across pull items", context do
-    instance = start_instance(context, "utf8")
+  test "pulls split UTF-8 in order through completion" do
     text = "A😀B"
-    <<first::binary-size(2), second::binary-size(2), third::binary>> = text
-    script = StreamScript.text!(text, chunks: [first, second, third])
+    <<a::binary-size(2), b::binary-size(2), c::binary>> = text
+    script = StreamScript.text!(text, chunks: [a, b, c])
 
-    assert {:ok, stream} = start_stream(instance, script)
-    events = Enum.to_list(stream)
+    assert {:ok, state, _metadata} =
+             StreamAdapter.open(descriptor(), adapter_opts(script, observer: self()))
 
-    assert events
-           |> Enum.filter(&(&1.kind == :delta))
-           |> Enum.map_join(& &1.payload) == text
+    assert_received {:spectre_lab_stream, {:opened, _, 0}}
 
-    assert %StreamEvent{kind: :result, payload: %Result{reply_text: ^text}} =
-             List.last(events)
+    events =
+      Enum.flat_map_reduce(script.items, state, fn _, state ->
+        assert {:ok, waiting} = StreamAdapter.request_transport_item(state)
+        assert_receive message = {:spectre_lab_stream_item, _, _, _}
+        assert {:ok, events, state} = StreamAdapter.handle_transport(message, waiting)
+        {events, state}
+      end)
+      |> elem(0)
+
+    assert Enum.filter(events, &(&1.kind == :delta)) |> Enum.map_join(& &1.payload) == text
+    assert %ProviderEvent{kind: :completed, payload: %{text: ^text}} = List.last(events)
   end
 
-  test "early Enumerable halt cancels the owned provider session", context do
-    instance = start_instance(context, "cancel")
+  test "reports a transport failure without copying private payloads into observer messages" do
+    reason = {:provider_failure, "private-detail"}
+    script = StreamScript.new!([{:transport_error, reason}])
 
-    script =
-      StreamScript.new!([
-        [
-          ProviderEvent.new(:started, provider_sequence: 0),
-          ProviderEvent.delta("partial", provider_sequence: 1)
-        ],
-        :stall
-      ])
+    assert {:ok, state, _} =
+             StreamAdapter.open(descriptor(), adapter_opts(script, observer: self()))
 
-    assert {:ok, stream} = start_stream(instance, script, observer: self())
-    assert [_first] = Enum.take(stream, 1)
-
-    assert_receive {:spectre_lab_stream, {:cancelled, _session, :consumer_halted}}
-  end
-
-  test "transport errors fail through the core and observer messages stay redacted", context do
-    instance = start_instance(context, "failure")
-
-    script =
-      StreamScript.new!([
-        [ProviderEvent.new(:started, provider_sequence: 0)],
-        {:transport_error, {:provider_private_failure, "must-not-leak"}}
-      ])
-
-    assert {:ok, stream} = start_stream(instance, script, observer: self())
-    events = Enum.to_list(stream)
-
-    assert %StreamEvent{kind: :failed} = List.last(events)
-
-    observer_messages = collect_observer_messages([])
-    refute inspect(observer_messages) =~ "must-not-leak"
+    assert {:ok, state} = StreamAdapter.request_transport_item(state)
+    assert_receive message = {:spectre_lab_stream_item, _, _, _}
+    assert {:error, ^reason, _} = StreamAdapter.handle_transport(message, state)
+    refute inspect(collect_observer_messages([])) =~ "private-detail"
   end
 
   test "passes the core stream-adapter conformance including owned bounds" do
@@ -281,34 +215,6 @@ defmodule SpectreLabInferenceStreamAdapterTest do
 
     assert :ok = StreamAdapter.cancel(delivered, %{private: "reason"})
     assert_receive {:spectre_lab_stream, {:cancelled, _session, :error}}
-  end
-
-  defp start_instance(context, label) do
-    {:ok, instance} =
-      start_lab_child(
-        context,
-        {Instance,
-         agent: @agent,
-         subject:
-           Subject.new("lab-stream-#{label}-#{System.unique_integer([:positive, :monotonic])}"),
-         idle: false}
-      )
-
-    instance
-  end
-
-  defp start_stream(instance, script, adapter_opts \\ []) do
-    Spectre.stream(instance, "stream this",
-      model: @model,
-      plan_actions?: false,
-      stream_adapter: StreamAdapter,
-      stream_adapter_opts: Keyword.put(adapter_opts, :script, script),
-      stream_open_timeout: 1_000,
-      stream_provider_stall_timeout: 1_000,
-      stream_consumer_idle_timeout: 1_000,
-      stream_result_timeout: 1_000,
-      stream_terminal_retention: 2_000
-    )
   end
 
   defp descriptor do

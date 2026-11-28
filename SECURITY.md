@@ -6,6 +6,10 @@ Please report suspected vulnerabilities privately through the repository's
 security advisory channel. Do not attach production bundles, checkpoints,
 credentials, or customer data to a public issue.
 
+## Historical Instance format
+
+The following notes describe previous releases. Current AgentServer checkpoints can be inspected with the Lab helper or its authorized live diagnostics. The current API is documented in the [AgentServer guide](docs/SPECTRE_0_4.md).
+
 ## Bundle trust boundary
 
 Ledger bundles and their checkpoints can contain sensitive application state.

@@ -5,11 +5,6 @@ inspects the **current AgentServer checkpoint** inside a worker and returns a
 bounded summary. It does not restore an agent, infer authority from saved data,
 or replay external effects.
 
-Standalone tools remain available for verified Instance checkpoint/receipt bundle
-playback, comparison, reports and isolated harnesses. Those archive formats are
-separate from AgentServer canonical snapshots; neither feature reconstructs
-execution that was never recorded.
-
 ## Choose the source you want to inspect
 
 The `lab` callback helper reads the calling Server's persisted checkpoint through
@@ -23,7 +18,6 @@ metadata; their source and retained-history coverage remain explicit.
 
 Use the helper when a flow needs checkpoint metadata. Use the authorized native
 facades for application diagnostics; a saved checkpoint can lag the live process.
-Offline archive playback is a third, separate API described below.
 
 ## Installation
 
@@ -126,26 +120,11 @@ consumer. The trace reports the records actually available, including correlated
 GAM facts when permitted by the core, and never fabricates model reasoning.
 See the [diagnostic contract](docs/SPECTRE_0_4.md#operational-and-trace-projections).
 
-## Offline archive playback remains separate
-
-```elixir
-{:ok, playback} = Spectre.Lab.load(File.read!("test/fixtures/instance-bundle.json"))
-revisions = Spectre.Lab.Playback.revisions(playback)
-{:ok, frame} = Spectre.Lab.Playback.fetch(playback, List.last(revisions))
-```
-
-This is the retained Instance Bundle API, not an AgentServer restart operation.
-Bundle verification/playback preserves its existing trusted-artifact boundary:
-Foundation decoding may load existing modules named in a checkpoint. Use the
-[archive guide](docs/ARCHIVE_PLAYBACK.md) and [security guidance](SECURITY.md).
-An explicitly supplied canonical binary is also accepted by the AgentServer
-inspection helper for offline input, with its 1 MiB request budget.
-
 ## Documentation
 
 - [AgentServer integration, helpers and authority](docs/SPECTRE_0_4.md)
 - [Migration from the 0.3 integration](docs/MIGRATING_TO_0_4.md)
-- [Standalone and retained runtime reference](docs/ARCHIVE_PLAYBACK.md)
+- [Isolated testing and stream fixtures](docs/TESTING.md)
 - [Public API](docs/PUBLIC_API.md) and [changelog](CHANGELOG.md)
 - [Governed Act Model](https://spectre.guide/en/governed-act-model) and [core tool lifecycle](https://github.com/elchemista/spectre/blob/0.4.0/docs/STACK_TOOLS.md)
 
