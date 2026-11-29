@@ -3,7 +3,8 @@
 [Current README](../README.md) · [AgentServer 0.4](SPECTRE_0_4.md) · [Migration](MIGRATING_TO_0_4.md)
 
 This file is the normative public API manifest for Spectre Lab `0.1.0`, which
-targets Spectre `~> 0.4.0` and Spectre Ledger `~> 0.1.0`. Compatibility
+targets Spectre `~> 0.5.0` and Spectre Ledger `~> 0.1.0`. Mix pins the tested
+Ledger revision from GitHub. Compatibility
 guarantees apply only to the modules and callables listed below. Anything
 absent from this manifest is an implementation detail, even when exported by
 the BEAM or visible in generated documentation.
@@ -23,7 +24,7 @@ The generated `lab/3` helper belongs to the Server, not to this facade. Its logi
 checkpoint form reads only the current Server snapshot inside its worker. The
 original summary is unchanged; explicit operational and interaction forms use
 the core's versioned, redacted diagnostic projections. They do not restore a
-process, return saved payloads, inspect sibling Skills or grant GAM access.
+process, return saved payloads, inspect sibling Activities or grant GAM access.
 `tools/1` registers this contract through the Stack.
 
 The facade's `inspect/3` and `trace/3` delegate directly to the core's authorized

@@ -39,20 +39,23 @@ defmodule SpectreLab.MixProject do
   end
 
   defp spectre_dep do
-    dependency(:spectre, "SPECTRE_PATH", "~> 0.4.0")
+    dependency(:spectre, "SPECTRE_PATH", "~> 0.5.0")
   end
 
   defp ledger_dep do
-    dependency(:spectre_ledger, "SPECTRE_LEDGER_PATH", "~> 0.1.0")
+    dependency(:spectre_ledger, "SPECTRE_LEDGER_PATH",
+      github: "elchemista/spectre_ledger",
+      ref: "763b776115f33e75bb4aa52f19cf0e01e1a3b630"
+    )
   end
 
-  defp dependency(name, env, requirement) do
+  defp dependency(name, env, source) do
     case System.get_env(env) do
       path when is_binary(path) and path != "" ->
         {name, [path: Path.expand(path, __DIR__), override: true]}
 
       _unset ->
-        {name, requirement}
+        {name, source}
     end
   end
 
@@ -63,7 +66,7 @@ defmodule SpectreLab.MixProject do
       files: ~w(lib priv docs mix.exs .formatter.exs README.md CHANGELOG.md SECURITY.md LICENSE),
       licenses: ["Apache-2.0"],
       links: %{
-        "Documentation" => "https://hexdocs.pm/spectre_lab/#{@version}",
+        "Documentation" => "#{@source_url}/tree/main/docs",
         "GitHub" => @source_url,
         "Changelog" => "#{@source_url}/blob/#{@version}/CHANGELOG.md"
       }

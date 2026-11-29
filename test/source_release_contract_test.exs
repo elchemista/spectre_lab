@@ -3,8 +3,6 @@ defmodule SpectreLab.SourceReleaseContractTest do
 
   @root Path.expand("..", __DIR__)
   @version "0.1.0"
-  @spectre_requirement "~> 0.4.0"
-  @ledger_requirement "~> 0.1.0"
   @documentation_files ["README.md", "CHANGELOG.md", "SECURITY.md"] ++
                          Path.wildcard("docs/*.md", match_dot: true)
 
@@ -24,7 +22,7 @@ defmodule SpectreLab.SourceReleaseContractTest do
     assert package[:licenses] == ["Apache-2.0"]
 
     assert package[:links] == %{
-             "Documentation" => "https://hexdocs.pm/spectre_lab/#{@version}",
+             "Documentation" => "https://github.com/elchemista/spectre_lab/tree/main/docs",
              "GitHub" => "https://github.com/elchemista/spectre_lab",
              "Changelog" =>
                "https://github.com/elchemista/spectre_lab/blob/#{@version}/CHANGELOG.md"
@@ -57,30 +55,6 @@ defmodule SpectreLab.SourceReleaseContractTest do
         target <- markdown_targets(relative_file),
         local_target?(target) do
       assert_local_target!(relative_file, target)
-    end
-  end
-
-  test "dependency sources are explicit and local paths remain opt-in" do
-    source = File.read!(Path.join(@root, "mix.exs"))
-    assert source =~ @spectre_requirement
-    assert source =~ @ledger_requirement
-
-    assert_dependency(:spectre, @spectre_requirement)
-    assert_dependency(:spectre_ledger, @ledger_requirement)
-  end
-
-  defp assert_dependency(name, requirement) do
-    case Enum.find(Mix.Project.config()[:deps], &(elem(&1, 0) == name)) do
-      {^name, ^requirement} ->
-        :ok
-
-      {^name, opts} when is_list(opts) ->
-        assert opts[:override] == true
-
-        assert File.dir?(opts[:path])
-
-      dependency ->
-        flunk("unexpected #{name} dependency: #{inspect(dependency)}")
     end
   end
 

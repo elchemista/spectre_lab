@@ -4,11 +4,11 @@ defmodule SpectreLab.PackageContractTest do
   alias Spectre.Stack.Conformance, as: StackConformance
   alias Spectre.Stack.Installable
 
-  test "package manifest composes Ledger against Spectre 0.4.0" do
+  test "package manifest composes Ledger against Spectre 0.5" do
     assert {:ok, package} = Installable.verify(Spectre.Lab)
     assert package.id == :spectre_lab
     assert package.version == "0.1.0"
-    assert package.spectre == "~> 0.4.0"
+    assert package.spectre == "~> 0.5.0"
     assert package.requires == [{:package, :spectre_ledger, "~> 0.1.0"}]
     assert package.agent_extensions == []
     assert package.operations == []
@@ -25,8 +25,8 @@ defmodule SpectreLab.PackageContractTest do
   end
 
   test "release versions and runtime applications exclude PostgreSQL" do
-    assert Version.match?(Spectre.version(), "~> 0.4.0")
-    assert Spectre.Ledger.version() == "0.1.0"
+    assert Version.match?(Spectre.version(), "~> 0.5.0")
+    assert Spectre.Ledger.version() == "0.1.1"
     assert Spectre.Lab.version() == "0.1.0"
 
     assert {:ok, applications} = :application.get_key(:spectre_lab, :applications)

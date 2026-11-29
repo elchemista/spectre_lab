@@ -1,6 +1,8 @@
 name: CI
 
 on:
+  push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -28,18 +30,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check out compatible spectre_ledger
-        uses: actions/checkout@v6
-        with:
-          repository: elchemista/spectre_ledger
-          ref: bd9fd23643d3b38b8c404a5a508aad80d1d35b48
-          path: _compat/spectre_ledger
-          persist-credentials: false
-
-      - name: Select compatible dependency sources
-        run: |
-          echo "SPECTRE_LEDGER_PATH=$GITHUB_WORKSPACE/_compat/spectre_ledger" >> "$GITHUB_ENV"
-
       - name: Set up Elixir and Erlang/OTP
         uses: erlef/setup-beam@v1
         with:
@@ -47,13 +37,13 @@ jobs:
           otp-version: ${{ env.OTP_VERSION }}
 
       - name: Install dependencies
-        run: mix deps.get
+        run: mix deps.get --check-locked
 
       - name: Run tests
         run: mix test
 
       - name: Verify published Spectre dependency
-        run: mix deps | grep -E '^\* spectre 0\.4\.[0-9]+ \(Hex package\)'
+        run: mix deps | grep -E '^\* spectre 0\.5\.[0-9]+ \(Hex package\)'
 
       - name: Run Credo (non-strict)
         run: mix credo
@@ -70,18 +60,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check out compatible spectre_ledger
-        uses: actions/checkout@v6
-        with:
-          repository: elchemista/spectre_ledger
-          ref: bd9fd23643d3b38b8c404a5a508aad80d1d35b48
-          path: _compat/spectre_ledger
-          persist-credentials: false
-
-      - name: Select compatible dependency sources
-        run: |
-          echo "SPECTRE_LEDGER_PATH=$GITHUB_WORKSPACE/_compat/spectre_ledger" >> "$GITHUB_ENV"
-
       - name: Set up Elixir and Erlang/OTP
         uses: erlef/setup-beam@v1
         with:
@@ -89,7 +67,7 @@ jobs:
           otp-version: ${{ env.OTP_VERSION }}
 
       - name: Install dependencies
-        run: mix deps.get
+        run: mix deps.get --check-locked
 
       - name: Run Dialyzer
         run: mix dialyzer

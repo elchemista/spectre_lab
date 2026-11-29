@@ -56,10 +56,8 @@ SPECTRE_PATH=../spectre SPECTRE_LEDGER_PATH=../spectre_ledger mix deps.get
 SPECTRE_PATH=../spectre SPECTRE_LEDGER_PATH=../spectre_ledger mix test
 ```
 
-Without those variables, even when sibling directories exist, Mix keeps the
-declared Spectre `~> 0.4.0` and Ledger `~> 0.1.0` requirements. Those
-requirements do not claim that these versions are published; use the matching overrides
-above or the README Git dependencies while developing this branch.
+Without those variables, Mix resolves Spectre `~> 0.5.0` from Hex and Ledger
+from the tested Git revision, even when sibling directories exist.
 
 Lab tests require no PostgreSQL service, Ecto Repo, Ecto
 SQL, or Postgrex dependency.
@@ -75,6 +73,4 @@ mix docs --warnings-as-errors
 mix dialyzer
 ```
 
-CI checks out the matching core and Ledger branches and selects them through the
-same explicit overrides. The normal manifest has no required Git dependency;
-package publication remains a separate owner operation, in dependency order.
+CI installs the locked Hex and Git dependencies before running the gates.

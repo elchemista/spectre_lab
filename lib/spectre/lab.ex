@@ -30,7 +30,7 @@ defmodule Spectre.Lab do
     id: :spectre_lab,
     version: "0.1.0",
     contract: 1,
-    spectre: "~> 0.4.0",
+    spectre: "~> 0.5.0",
     requires: [{:package, :spectre_ledger, "~> 0.1.0"}],
     provides: [{:service, {:spectre_lab, :test_harness, 1}}],
     metadata: %{lab_contract: 1, capability: :checkpoint_inspection, live_io_default: :blocked}

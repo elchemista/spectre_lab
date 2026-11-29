@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Use Spectre 0.5 from Hex and the tested Ledger source revision from GitHub.
+
 ## 0.1.0 — 2026-11-17
 
 ### Added

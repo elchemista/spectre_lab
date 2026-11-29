@@ -7,6 +7,7 @@ defmodule Spectre.Lab.Doctor do
   alias Spectre.Ledger
   alias Spectre.Stack.Conformance, as: StackConformance
   alias Spectre.Stack.Installable
+  alias Spectre.Stack.Package
 
   @contract_version 1
   @options [:core]
@@ -70,7 +71,7 @@ defmodule Spectre.Lab.Doctor do
          {:ok, ledger_package} <- Installable.verify(Ledger),
          true <- lab_package.version == Lab.version(),
          true <- ledger_package.version == Ledger.version(),
-         true <- version_matches?(Spectre.version(), "~> 0.4.0"),
+         true <- Package.compatible?(lab_package, Spectre.version()),
          true <- version_matches?(Ledger.version(), "~> 0.1.0"),
          true <- version_matches?(Lab.version(), "~> 0.1.0"),
          true <- application_version_matches?(:spectre_lab, Lab.version()) do

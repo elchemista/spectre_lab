@@ -2,8 +2,7 @@ defmodule SpectreLab.DependencySelectionContractTest do
   use ExUnit.Case, async: false
 
   @root Path.expand("..", __DIR__)
-  @spectre_requirement "~> 0.4.0"
-  @ledger_requirement "~> 0.1.0"
+  @spectre_requirement "~> 0.5.0"
 
   setup do
     workspace =
@@ -33,7 +32,9 @@ defmodule SpectreLab.DependencySelectionContractTest do
     deps = project_dependencies(context, [])
 
     assert dependency(deps, :spectre) == {:spectre, @spectre_requirement}
-    assert dependency(deps, :spectre_ledger) == {:spectre_ledger, @ledger_requirement}
+    assert {:spectre_ledger, opts} = dependency(deps, :spectre_ledger)
+    assert opts[:github] == "elchemista/spectre_ledger"
+    assert opts[:ref] =~ ~r/\A[0-9a-f]{40}\z/
   end
 
   test "explicit environment variables select local path overrides", context do

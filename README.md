@@ -21,14 +21,14 @@ facades for application diagnostics; a saved checkpoint can lag the live process
 
 ## Installation
 
-Add the packages to your application:
+Install Spectre from Hex and Lab from GitHub. Lab depends on Ledger and resolves
+its tested Git revision automatically.
 
 ```elixir
 defp deps do
   [
-    {:spectre, "~> 0.4.0"},
-    {:spectre_ledger, "~> 0.1.0"},
-    {:spectre_lab, "~> 0.1.0"}
+    {:spectre, "~> 0.5.0"},
+    {:spectre_lab, github: "elchemista/spectre_lab", branch: "main"}
   ]
 end
 ```
@@ -99,7 +99,7 @@ lab(ctx, {:inspect, :checkpoint, :operational}, on_result: :diagnostics)
 lab(ctx, {:inspect, :interaction, interaction_id}, on_result: :trace)
 ```
 
-Each Skill reads only its own trusted checkpoint reference. Selecting another
+Each Server or Activity reads only its own trusted checkpoint reference. Selecting another
 mode cannot expose a sibling's state, the root's private data or the shared GAM
 ledger. Projections report available active commands, pending intentions and
 recovery metadata without returning assigns, input text, prompts, effect
@@ -126,15 +126,15 @@ See the [diagnostic contract](docs/SPECTRE_0_4.md#operational-and-trace-projecti
 - [Migration from the 0.3 integration](docs/MIGRATING_TO_0_4.md)
 - [Isolated testing and stream fixtures](docs/TESTING.md)
 - [Public API](docs/PUBLIC_API.md) and [changelog](CHANGELOG.md)
-- [Governed Act Model](https://spectre.guide/en/governed-act-model) and [core tool lifecycle](https://github.com/elchemista/spectre/blob/0.4.0/docs/STACK_TOOLS.md)
+- [Governed Act Model](https://spectre.guide/en/governed-act-model) and [core tool lifecycle](https://github.com/elchemista/spectre/blob/main/docs/STACK_TOOLS.md)
 
-## Use inside a reusable Skill
+## Use inside an Activity
 
-The generated `lab` helper also works in Skill Server callbacks using the same
+The generated `lab` helper also works in Activity callbacks using the same
 Stack. Each mount has its own process, state and checkpoint; governed operations
 share the root AgentServer's GAM Domain and must satisfy both root operations
 and mount `governed:` permissions. Ledger and Lab helpers inspect only the calling Server checkpoint. See the
-[core Skill guide](https://github.com/elchemista/spectre/blob/0.4.0/docs/SKILLS.md) for ownership and consent.
+[core Activity guide](https://github.com/elchemista/spectre/blob/main/docs/ACTIVITY_MOUNTS.md) for ownership and consent.
 
 ## Contributing
 
