@@ -23,7 +23,8 @@ defmodule SpectreLab.SourceReleaseContractTest do
     assert package[:licenses] == ["Apache-2.0"]
 
     assert package[:links] == %{
-             "Documentation" => "https://github.com/elchemista/spectre_lab/tree/#{@source_ref}/docs",
+             "Documentation" =>
+               "https://github.com/elchemista/spectre_lab/tree/#{@source_ref}/docs",
              "GitHub" => "https://github.com/elchemista/spectre_lab",
              "Changelog" =>
                "https://github.com/elchemista/spectre_lab/blob/#{@source_ref}/CHANGELOG.md"
