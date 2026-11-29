@@ -28,14 +28,14 @@ defmodule Spectre.Lab do
 
   use Spectre.Stack.Installable,
     id: :spectre_lab,
-    version: "0.1.0",
+    version: "0.1.1",
     contract: 1,
     spectre: "~> 0.5.0",
     requires: [{:package, :spectre_ledger, "~> 0.1.0"}],
     provides: [{:service, {:spectre_lab, :test_harness, 1}}],
     metadata: %{lab_contract: 1, capability: :checkpoint_inspection, live_io_default: :blocked}
 
-  @version "0.1.0"
+  @version "0.1.1"
 
   @impl Spectre.Stack.Installable
   def tools(config), do: Spectre.Lab.ServerTool.tools(config)

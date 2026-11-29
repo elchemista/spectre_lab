@@ -28,7 +28,7 @@ its tested Git revision automatically.
 defp deps do
   [
     {:spectre, "~> 0.5.0"},
-    {:spectre_lab, github: "elchemista/spectre_lab", branch: "main"}
+    {:spectre_lab, github: "elchemista/spectre_lab", tag: "0.1.1"}
   ]
 end
 ```

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
 - Use Spectre 0.5 from Hex and the tested Ledger source revision from GitHub.
 

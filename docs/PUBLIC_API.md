@@ -1,8 +1,8 @@
-# Spectre Lab public API — 0.1.0
+# Spectre Lab public API — 0.1.1
 
 [Current README](../README.md) · [AgentServer 0.4](SPECTRE_0_4.md) · [Migration](MIGRATING_TO_0_4.md)
 
-This file is the normative public API manifest for Spectre Lab `0.1.0`, which
+This file is the normative public API manifest for Spectre Lab `0.1.1`, which
 targets Spectre `~> 0.5.0` and Spectre Ledger `~> 0.1.0`. Mix pins the tested
 Ledger revision from GitHub. Compatibility
 guarantees apply only to the modules and callables listed below. Anything

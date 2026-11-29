@@ -2,13 +2,14 @@ defmodule SpectreLab.SourceReleaseContractTest do
   use ExUnit.Case, async: false
 
   @root Path.expand("..", __DIR__)
-  @version "0.1.0"
+  @version "0.1.1"
+  @source_ref "refs/tags/#{@version}"
   @documentation_files ["README.md", "CHANGELOG.md", "SECURITY.md"] ++
                          Path.wildcard("docs/*.md", match_dot: true)
 
-  test "Mix metadata describes the 0.1.0 source release" do
+  test "Mix metadata describes the tagged source release" do
     config = Mix.Project.config()
-    assert config[:docs][:source_ref] == config[:version]
+    assert config[:docs][:source_ref] == @source_ref
     package = Keyword.fetch!(config, :package)
 
     assert config[:version] == @version
@@ -22,10 +23,10 @@ defmodule SpectreLab.SourceReleaseContractTest do
     assert package[:licenses] == ["Apache-2.0"]
 
     assert package[:links] == %{
-             "Documentation" => "https://github.com/elchemista/spectre_lab/tree/main/docs",
+             "Documentation" => "https://github.com/elchemista/spectre_lab/tree/#{@source_ref}/docs",
              "GitHub" => "https://github.com/elchemista/spectre_lab",
              "Changelog" =>
-               "https://github.com/elchemista/spectre_lab/blob/#{@version}/CHANGELOG.md"
+               "https://github.com/elchemista/spectre_lab/blob/#{@source_ref}/CHANGELOG.md"
            }
 
     assert {:ex_doc, "~> 0.40.3", ex_doc_opts} =

@@ -1,7 +1,8 @@
 defmodule SpectreLab.MixProject do
   use Mix.Project
 
-  @version "0.1.0"
+  @version "0.1.1"
+  @source_ref "refs/tags/#{@version}"
   @source_url "https://github.com/elchemista/spectre_lab"
 
   def project do
@@ -45,7 +46,7 @@ defmodule SpectreLab.MixProject do
   defp ledger_dep do
     dependency(:spectre_ledger, "SPECTRE_LEDGER_PATH",
       github: "elchemista/spectre_ledger",
-      ref: "763b776115f33e75bb4aa52f19cf0e01e1a3b630"
+      ref: "0f335dd207609be06b6e1608e8072ce41814112e"
     )
   end
 
@@ -66,9 +67,9 @@ defmodule SpectreLab.MixProject do
       files: ~w(lib priv docs mix.exs .formatter.exs README.md CHANGELOG.md SECURITY.md LICENSE),
       licenses: ["Apache-2.0"],
       links: %{
-        "Documentation" => "#{@source_url}/tree/main/docs",
+        "Documentation" => "#{@source_url}/tree/#{@source_ref}/docs",
         "GitHub" => @source_url,
-        "Changelog" => "#{@source_url}/blob/#{@version}/CHANGELOG.md"
+        "Changelog" => "#{@source_url}/blob/#{@source_ref}/CHANGELOG.md"
       }
     ]
   end
@@ -77,7 +78,7 @@ defmodule SpectreLab.MixProject do
     [
       assets: %{"docs/assets" => "docs/assets"},
       main: "readme",
-      source_ref: @version,
+      source_ref: @source_ref,
       extras: [
         "README.md",
         "docs/SPECTRE_0_4.md",
